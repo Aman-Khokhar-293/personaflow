@@ -61,14 +61,14 @@ const AgentDetailPage = {
                         <button class="btn btn-primary" onclick="AgentDetailPage.openRemoteControl()">
                             <i class="fas fa-th-large"></i> Remote Control
                         </button>
-                        <button class="btn btn-secondary" onclick="AgentDetailPage.startAnchoring()">
+                        <button class="btn btn-secondary" onclick="AgentDetailPage.startAnchoring(this)">
                             <i class="fas fa-play"></i> Start Performance
                         </button>
                     ` : `
-                        <button class="btn btn-primary" onclick="AgentDetailPage.startVideoCall()">
+                        <button class="btn btn-primary" onclick="AgentDetailPage.startVideoCall(this)">
                             <i class="fas fa-video"></i> Video Call
                         </button>
-                        <button class="btn btn-secondary" onclick="AgentDetailPage.startTextChat()">
+                        <button class="btn btn-secondary" onclick="AgentDetailPage.startTextChat(this)">
                             <i class="fas fa-comment"></i> Text Chat
                         </button>
                     `}
@@ -621,7 +621,10 @@ const AgentDetailPage = {
         }
     },
 
-    async startTextChat() {
+    async startTextChat(btn) {
+        if (this._isStartingConversation) return;
+        this._isStartingConversation = true;
+        if (btn) btn.disabled = true;
         try {
             const { conversation } = await API.post('/conversations', {
                 agent_id: this.agent.id,
@@ -630,10 +633,16 @@ const AgentDetailPage = {
             Router.navigate(`/chat/${conversation.id}`);
         } catch (error) {
             Toast.error('Failed to start chat', error.message);
+        } finally {
+            this._isStartingConversation = false;
+            if (btn) btn.disabled = false;
         }
     },
 
-    async startVideoCall() {
+    async startVideoCall(btn) {
+        if (this._isStartingConversation) return;
+        this._isStartingConversation = true;
+        if (btn) btn.disabled = true;
         try {
             const { conversation } = await API.post('/conversations', {
                 agent_id: this.agent.id,
@@ -642,6 +651,9 @@ const AgentDetailPage = {
             Router.navigate(`/video-call/${conversation.id}`);
         } catch (error) {
             Toast.error('Failed to start video call', error.message);
+        } finally {
+            this._isStartingConversation = false;
+            if (btn) btn.disabled = false;
         }
     },
 
@@ -694,8 +706,8 @@ const AgentDetailPage = {
         `;
 
         const footer = `
-            <button class="btn btn-secondary" onclick="Modal.close()" style="background: white; border: 1px solid var(--gray-300); color: var(--gray-700);">Cancel</button>
-            <button class="btn btn-primary" onclick="AgentDetailPage.createLink()" style="background: #0f172a; color: white;">Create Link</button>
+            <button class="btn btn-secondary" onclick="Modal.close()" style="background: var(--card-bg, white); border: 1px solid var(--border-color, var(--gray-300)); color: var(--gray-700);">Cancel</button>
+            <button id="create-share-link-btn" class="btn btn-primary" onclick="AgentDetailPage.createLink()">Create Link</button>
         `;
 
         Modal.open('Create Share Link', content, footer);
@@ -728,6 +740,8 @@ const AgentDetailPage = {
     },
 
     async createLink() {
+        if (this._isCreatingLink) return;
+
         const isPasswordProtected = document.getElementById('toggle-password').classList.contains('active');
         const passwordValue = document.getElementById('link-password')?.value || '';
 
@@ -751,6 +765,13 @@ const AgentDetailPage = {
             require_email: document.getElementById('toggle-require-email').classList.contains('active')
         };
 
+        this._isCreatingLink = true;
+        const btn = document.getElementById('create-share-link-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Creating...';
+        }
+
         try {
             const { share_link } = await API.post(`/agents/${this.agent.id}/share-links`, data);
             Modal.close();
@@ -759,6 +780,12 @@ const AgentDetailPage = {
             this.loadShareLinks();
         } catch (error) {
             Toast.error('Failed to create link', error.message);
+        } finally {
+            this._isCreatingLink = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Create Link';
+            }
         }
     },
 
@@ -812,7 +839,10 @@ const AgentDetailPage = {
         Router.navigate(`/anchoring-remote/${this.agent.id}`);
     },
 
-    async startAnchoring() {
+    async startAnchoring(btn) {
+        if (this._isStartingConversation) return;
+        this._isStartingConversation = true;
+        if (btn) btn.disabled = true;
         try {
             const { conversation } = await API.post('/conversations', {
                 agent_id: this.agent.id,
@@ -821,6 +851,9 @@ const AgentDetailPage = {
             window.open(`${window.location.origin}${window.location.pathname}#/anchoring/${conversation.id}`, '_blank');
         } catch (error) {
             Toast.error('Failed to start anchoring', error.message);
+        } finally {
+            this._isStartingConversation = false;
+            if (btn) btn.disabled = false;
         }
     },
 

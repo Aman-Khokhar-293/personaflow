@@ -131,7 +131,7 @@ const ShareAccessPage = {
                             </p>
                         ` : ''}
                         
-                        <button type="button" class="btn btn-primary btn-lg w-full" onclick="ShareAccessPage.startConversation('video')">
+                        <button id="share-start-video-btn" type="button" class="btn btn-primary btn-lg w-full" onclick="ShareAccessPage.startConversation('video')">
                             📹 Start Video Call
                         </button>
                     </form>
@@ -141,6 +141,8 @@ const ShareAccessPage = {
     },
 
     async startConversation(mode) {
+        if (this._isStartingConversation) return;
+
         const name = document.getElementById('participant-name')?.value || '';
         const email = document.getElementById('participant-email')?.value || '';
 
@@ -152,6 +154,13 @@ const ShareAccessPage = {
         if (this.agentInfo.require_email && !email) {
             Toast.error('Please enter your email');
             return;
+        }
+
+        this._isStartingConversation = true;
+        const btn = document.getElementById('share-start-video-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Starting...';
         }
 
         try {
@@ -172,6 +181,12 @@ const ShareAccessPage = {
 
         } catch (error) {
             Toast.error('Failed to start conversation', error.message);
+        } finally {
+            this._isStartingConversation = false;
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '📹 Start Video Call';
+            }
         }
     }
 };
