@@ -10,6 +10,8 @@ pinned: false
 
 # PersonaFlow — Dynamic AI Conversation Agent Platform
 
+**Live App:** [https://personaflow-daca.hf.space/](https://personaflow-daca.hf.space/) · **Hugging Face Space:** [PersonaFlow/DACA](https://huggingface.co/spaces/PersonaFlow/DACA)
+
 > **AI Quick-Reference README** — This file exists so an AI assistant can rapidly understand the full project without scanning every file.
 
 ---
