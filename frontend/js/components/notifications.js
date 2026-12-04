@@ -55,7 +55,7 @@ const Notifications = {
                     border-radius: 999px; min-width: 16px; height: 16px;
                     display: none; align-items: center; justify-content: center;
                     line-height: 1; padding: 0 3px;
-                    border: 2px solid var(--surface, white);
+                    border: 2px solid var(--sidebar-bg, white);
                 ">0</span>
             </button>
         `;
@@ -73,15 +73,15 @@ const Notifications = {
             display: none;
             position: fixed;
             width: 320px;
-            background: var(--surface, #ffffff);
-            border: 1px solid var(--gray-200, #e5e7eb);
+            background: var(--card-bg, #ffffff);
+            border: 1px solid var(--border-color, var(--gray-200, #e5e7eb));
             border-radius: 14px;
-            box-shadow: 0 12px 48px rgba(0,0,0,0.18);
+            box-shadow: 0 12px 48px rgba(0,0,0,0.28);
             z-index: 99999;
             overflow: hidden;
         `;
         panel.innerHTML = `
-            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--gray-100,#f3f4f6); display:flex; justify-content:space-between; align-items:center;">
+            <div style="padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color, var(--gray-100, #f3f4f6)); display:flex; justify-content:space-between; align-items:center;">
                 <div style="font-weight: 600; font-size: 0.9rem; color: var(--gray-900,#111827);">Notifications</div>
                 <button onclick="Notifications.markAllRead()" style="background:none;border:none;cursor:pointer;font-size:0.75rem;color:var(--primary-500,#6366f1);font-weight:500;">
                     Mark all read
@@ -188,12 +188,12 @@ const Notifications = {
             return `
                 <div onclick="Notifications.handleClick('${n.id}', '${n.link || ''}')" style="
                     padding: 0.75rem 1rem;
-                    border-bottom: 1px solid var(--gray-50,#f9fafb);
+                    border-bottom: 1px solid var(--border-color, var(--gray-100, #f3f4f6));
                     cursor: pointer;
                     display: flex; gap: 0.75rem; align-items: flex-start;
                     background: ${isRead ? 'transparent' : 'var(--primary-50,#eef2ff)'};
                     transition: background 0.15s;
-                " onmouseover="this.style.background='var(--gray-50,#f9fafb)'" onmouseout="this.style.background='${isRead ? 'transparent' : 'var(--primary-50,#eef2ff)'}'"">
+                " onmouseover="this.style.background='var(--gray-100,#f3f4f6)'" onmouseout="this.style.background='${isRead ? 'transparent' : 'var(--primary-50,#eef2ff)'}'">
                     <div style="font-size: 1.3rem; flex-shrink: 0;">${n.icon || '🔔'}</div>
                     <div style="flex: 1; min-width: 0;">
                         <div style="font-weight: ${isRead ? '400' : '600'}; font-size: 0.85rem; color: var(--gray-900,#111827); margin-bottom: 0.1rem;">
