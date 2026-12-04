@@ -13,8 +13,8 @@ const App = {
     /**
      * Initialize the application
      */
-    init() {
-        this.checkAuth();
+    async init() {
+        await this.checkAuth();
         this.setupEventListeners();
         Router.init();
     },
@@ -28,6 +28,7 @@ const App = {
             if (response.user) {
                 this.state.user = response.user;
                 this.state.isAuthenticated = true;
+                Sidebar.show();
                 Sidebar.updateUser(response.user);
                 // Initialize notification bell for already-logged-in users
                 setTimeout(() => Notifications.init(), 500);

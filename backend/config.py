@@ -19,20 +19,21 @@ class Config:
         url_parts[4] = urlparse.urlencode(query, doseq=True)
         db_url = urlparse.urlunparse(url_parts)
 
-    # For Supabase pooler connections: add sslmode if not present
+    # For Supabase connections: add sslmode=require if not present
     _is_pg = db_url.startswith('postgresql')
-    if _is_pg and 'pooler.supabase.com' in db_url and 'sslmode' not in db_url:
+    if _is_pg and ('pooler.supabase.com' in db_url or 'supabase.co' in db_url) and 'sslmode' not in db_url:
         db_url += ('&' if '?' in db_url else '?') + 'sslmode=require'
 
     SQLALCHEMY_DATABASE_URI = db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Engine options for Supabase PgBouncer compatibility
+    # Engine options for PostgreSQL / Supabase PgBouncer compatibility
+    # Note: Do NOT pass 'options': '-c client_encoding=UTF8' because Supabase PgBouncer
+    # transaction pooler rejects -c startup parameters in options.
     if _is_pg:
         SQLALCHEMY_ENGINE_OPTIONS = {
             'connect_args': {
                 'connect_timeout': 10,
-                'options': '-c client_encoding=UTF8',
             },
             'pool_pre_ping': True,
             'pool_recycle': 300,
@@ -44,9 +45,10 @@ class Config:
     OPENROUTER_API_KEY = os.environ.get('OPENROUTER_API_KEY', '')
     OPENROUTER_MODEL = os.environ.get('OPENROUTER_MODEL', 'google/gemma-4-31b-it:free')
     
-    # Session - Fixed for proper cookie handling
-    SESSION_TYPE = 'filesystem'
-    SESSION_COOKIE_SAMESITE = 'Lax'
-    SESSION_COOKIE_SECURE = False  # Set to True in production with HTTPS
+    # Session - Use SameSite=None + Secure on HF Spaces (HTTPS + cross-site iframe)
+    _is_hf_space = bool(os.environ.get('SPACE_ID'))
+    _is_https = _is_hf_space or os.environ.get('SESSION_COOKIE_SECURE', '').lower() == 'true'
+    SESSION_COOKIE_SAMESITE = 'None' if _is_https else 'Lax'
+    SESSION_COOKIE_SECURE = _is_https
     SESSION_COOKIE_HTTPONLY = True
     PERMANENT_SESSION_LIFETIME = 86400  # 24 hours

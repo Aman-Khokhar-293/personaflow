@@ -5,6 +5,7 @@ Dynamic AI Conversation Agent Platform
 from flask import Flask, request, jsonify, session, send_from_directory, redirect
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.middleware.proxy_fix import ProxyFix
 from dotenv import load_dotenv
 
 # Load environment variables from backend/.env file
@@ -94,6 +95,7 @@ anchoring_states = {}
 FRONTEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'frontend'))
 
 app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path='')
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.config.from_object(Config)
 app.config['UPLOAD_FOLDER'] = os.path.join(FRONTEND_DIR, 'image', 'uploads')
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
@@ -102,11 +104,12 @@ CORS(app, supports_credentials=True)
 # Test database connection and fallback to SQLite if connection fails
 db_url = app.config.get('SQLALCHEMY_DATABASE_URI', 'sqlite:///personaflow.db')
 _using_postgres = False
+_db_fallback_reason = None
 if db_url.startswith('postgresql') or db_url.startswith('postgres'):
     try:
         from sqlalchemy import create_engine, text
         engine_opts = app.config.get('SQLALCHEMY_ENGINE_OPTIONS', {})
-        connect_args = engine_opts.get('connect_args', {})
+        connect_args = dict(engine_opts.get('connect_args', {}))
         connect_args['connect_timeout'] = 5
         print(f"[Database] Testing connection to: {db_url.split('@')[-1] if '@' in db_url else '(local)'}")
         test_engine = create_engine(db_url, connect_args=connect_args)
@@ -116,32 +119,22 @@ if db_url.startswith('postgresql') or db_url.startswith('postgres'):
         print("[Database] PostgreSQL connection successful.")
         _using_postgres = True
     except Exception as e:
-        print(f"[Database] PostgreSQL connection failed: {e}")
+        _db_fallback_reason = f"{type(e).__name__}: {e}"
+        print(f"[Database] PostgreSQL connection failed: {_db_fallback_reason}")
         print("[Database] Falling back to local SQLite database...")
         app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///personaflow.db'
         app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {}
 else:
+    if not os.environ.get('DATABASE_URL', '').strip():
+        _db_fallback_reason = "DATABASE_URL environment variable is not set"
     print(f"[Database] Using SQLite database.")
 
 db.init_app(app)
 
-# Create tables — with a second fallback in case create_all itself fails
+# Create tables
 with app.app_context():
-    try:
-        db.create_all()
-        print("[Database] Tables created/verified successfully.")
-    except Exception as e:
-        if _using_postgres:
-            print(f"[Database] db.create_all() failed on PostgreSQL: {e}")
-            print("[Database] Falling back to SQLite and retrying...")
-            app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///personaflow.db'
-            app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {}
-            # Re-initialize with SQLite
-            db.init_app(app)
-            db.create_all()
-            print("[Database] Tables created successfully on SQLite fallback.")
-        else:
-            raise
+    db.create_all()
+    print(f"[Database] Tables created/verified successfully ({'PostgreSQL' if _using_postgres else 'SQLite'}).")
 
 # ============================================================================
 # Kokoro TTS — Initialize once at startup (singleton)
@@ -167,6 +160,28 @@ def _get_kokoro_pipeline(lang_code='a'):
 # ============================================================================
 # Frontend Routes - Serve static files
 # ============================================================================
+
+@app.route('/api/health', methods=['GET'])
+def health_check():
+    db_uri = app.config.get('SQLALCHEMY_DATABASE_URI', '')
+    db_type = 'postgresql' if db_uri.startswith('postgresql') else 'sqlite'
+    db_ok = False
+    try:
+        from sqlalchemy import text
+        db.session.execute(text('SELECT 1'))
+        db_ok = True
+    except Exception:
+        db_ok = False
+    return jsonify({
+        'status': 'ok' if db_ok else 'degraded',
+        'database': db_type,
+        'database_connected': db_ok,
+        'database_configured': bool(os.environ.get('DATABASE_URL', '').strip()),
+        'database_fallback_reason': _db_fallback_reason,
+        'firebase_initialized': firebase_initialized,
+        'hf_space': bool(os.environ.get('SPACE_ID')),
+    })
+
 
 @app.route('/')
 def serve_index():
