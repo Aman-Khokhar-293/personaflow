@@ -72,6 +72,41 @@ const Avatar3D = {
     gestureTimer: 0,
     gesturePhase: 0,
 
+    _threeLoadPromise: null,
+
+    /**
+     * Lazy-load Three.js and its loaders only when a 3D avatar is actually needed.
+     */
+    ensureThreeLoaded() {
+        if (typeof THREE !== 'undefined' && THREE.GLTFLoader && THREE.FBXLoader && THREE.RGBELoader) {
+            return Promise.resolve();
+        }
+        if (this._threeLoadPromise) return this._threeLoadPromise;
+
+        const scripts = [
+            'https://cdn.jsdelivr.net/npm/three@0.142.0/build/three.min.js',
+            'https://cdn.jsdelivr.net/npm/three@0.142.0/examples/js/loaders/GLTFLoader.js',
+            'https://cdn.jsdelivr.net/npm/three@0.142.0/examples/js/loaders/FBXLoader.js',
+            'https://cdn.jsdelivr.net/npm/three@0.142.0/examples/js/loaders/RGBELoader.js',
+            'https://cdn.jsdelivr.net/npm/three@0.142.0/examples/js/libs/fflate.min.js'
+        ];
+
+        const loadScript = (src) => new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = src;
+            s.async = false;
+            s.onload = resolve;
+            s.onerror = () => reject(new Error(`Failed to load ${src}`));
+            document.head.appendChild(s);
+        });
+
+        this._threeLoadPromise = scripts.reduce(
+            (chain, src) => chain.then(() => loadScript(src)),
+            Promise.resolve()
+        );
+        return this._threeLoadPromise;
+    },
+
     /**
      * Initialize the 3D avatar in the given container
      */
@@ -83,6 +118,7 @@ const Avatar3D = {
         }
 
         try {
+            await this.ensureThreeLoaded();
             this.clock = new THREE.Clock();
             this.scene = new THREE.Scene();
 

@@ -136,24 +136,24 @@ const AgentDetailPage = {
                 </div>
 
                 <!-- Quick Suggestions -->
-                <div style="padding:0.75rem 1.25rem; background:#f1f5f9; border-bottom:1px solid #e2e8f0; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <div style="padding:0.75rem 1.25rem; background:var(--gray-50, #f1f5f9); border-bottom:1px solid var(--border-color, #e2e8f0); display:flex; gap:0.5rem; flex-wrap:wrap;">
                     ${['Top 10 performers', 'Average score', 'Recent sessions', 'Lowest scores', 'Performance of [name]', 'Total conversations'].map(q =>
-            `<button onclick="AgentDetailPage.rcSuggest('${q}')" style="padding:0.3rem 0.7rem; background:white; color:#6366f1; border:1px solid #c7d2fe; border-radius:20px; font-size:0.78rem; font-weight:500; cursor:pointer; transition:all .15s;" onmouseover="this.style.background='#eef2ff'" onmouseout="this.style.background='white'">${q}</button>`
+            `<button onclick="AgentDetailPage.rcSuggest('${q}')" style="padding:0.3rem 0.7rem; background:var(--card-bg, white); color:var(--primary-700, #6366f1); border:1px solid var(--primary-200, #c7d2fe); border-radius:20px; font-size:0.78rem; font-weight:500; cursor:pointer; transition:all .15s;">${q}</button>`
         ).join('')}
                 </div>
 
                 <!-- Messages -->
-                <div id="rc-messages" style="height:360px; overflow-y:auto; padding:1.25rem; display:flex; flex-direction:column; gap:0.875rem; background:#ffffff;">
+                <div id="rc-messages" style="height:360px; overflow-y:auto; padding:1.25rem; display:flex; flex-direction:column; gap:0.875rem; background:var(--card-bg, #ffffff);">
                     ${hasHistory ? '' : `
-                    <div style="text-align:center; color:#9ca3af; font-size:0.85rem; padding:1.5rem 0;">
+                    <div style="text-align:center; color:var(--gray-400, #9ca3af); font-size:0.85rem; padding:1.5rem 0;">
                         👋 Ask me anything about <strong>${this.agent.name}</strong>'s data!<br>
                         <span style="font-size:0.78rem;">e.g. "Top 5 performers", "Performance of John", "Average score"</span>
                     </div>`}
                 </div>
 
                 <!-- Input -->
-                <div style="padding:1rem 1.25rem; border-top:1px solid #e2e8f0; background:#f8fafc; display:flex; gap:0.5rem;">
-                    <input type="text" id="rc-input" placeholder="Ask about scores, rankings, specific participant performance..." style="flex:1; padding:0.65rem 1rem; border:1px solid #d1d5db; border-radius:10px; background:white; color:#111827; font-size:0.9rem; outline:none; font-family:inherit;" onkeypress="if(event.key==='Enter') AgentDetailPage.rcSend()">
+                <div style="padding:1rem 1.25rem; border-top:1px solid var(--border-color, #e2e8f0); background:var(--gray-50, #f8fafc); display:flex; gap:0.5rem;">
+                    <input type="text" id="rc-input" placeholder="Ask about scores, rankings, specific participant performance..." style="flex:1; padding:0.65rem 1rem; border:1px solid var(--border-color, #d1d5db); border-radius:10px; background:var(--card-bg, white); color:var(--gray-900, #111827); font-size:0.9rem; outline:none; font-family:inherit;" onkeypress="if(event.key==='Enter') AgentDetailPage.rcSend()">
                     <button onclick="AgentDetailPage.rcSend()" style="padding:0.65rem 1.1rem; background:#6366f1; color:white; border:none; border-radius:10px; cursor:pointer; font-size:1rem; font-weight:600;">➤</button>
                 </div>
             </div>

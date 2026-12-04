@@ -183,6 +183,54 @@ def health_check():
     })
 
 
+import gzip
+
+_COMPRESSIBLE_TYPES = (
+    'text/',
+    'application/json',
+    'application/javascript',
+    'text/javascript',
+    'application/xml',
+    'image/svg+xml',
+)
+
+@app.after_request
+def optimize_response(response):
+    # Cache static assets (CSS, JS, 3D models, images) while keeping HTML & API fresh
+    if request.method == 'GET' and not request.path.startswith('/api/'):
+        if request.path in ('/', '/index.html') or response.mimetype == 'text/html':
+            response.headers['Cache-Control'] = 'no-cache'
+        elif any(request.path.startswith(p) for p in ('/css/', '/js/', '/image/', '/3d-assets/')):
+            response.headers['Cache-Control'] = 'public, max-age=86400'
+
+    # Gzip compress text/JSON/JS/CSS responses >= 512 bytes
+    if (
+        response.status_code < 200
+        or response.status_code >= 300
+        or 'Content-Encoding' in response.headers
+        or 'gzip' not in request.headers.get('Accept-Encoding', '').lower()
+    ):
+        return response
+
+    mimetype = (response.mimetype or '').lower()
+    if not any(mimetype.startswith(t) for t in _COMPRESSIBLE_TYPES):
+        return response
+
+    if response.direct_passthrough:
+        response.direct_passthrough = False
+
+    data = response.get_data()
+    if len(data) < 512:
+        return response
+
+    compressed = gzip.compress(data, compresslevel=6)
+    response.set_data(compressed)
+    response.headers['Content-Encoding'] = 'gzip'
+    response.headers['Content-Length'] = len(compressed)
+    response.headers['Vary'] = 'Accept-Encoding'
+    return response
+
+
 @app.route('/')
 def serve_index():
     return send_from_directory(FRONTEND_DIR, 'index.html')

@@ -2735,9 +2735,10 @@ tr:hover td {
 
 /* Report Redesign */
 .report-modal-card {
-    background: white;
+    background: var(--card-bg, white);
+    border: 1px solid var(--border-color, var(--gray-100));
     border-radius: 24px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--card-shadow-lg, 0 20px 40px rgba(0, 0, 0, 0.1));
     max-width: 800px;
     margin: 2rem auto;
     overflow: hidden;
@@ -2761,7 +2762,7 @@ tr:hover td {
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem 2rem;
-    border-bottom: 1px solid var(--gray-100);
+    border-bottom: 1px solid var(--border-color, var(--gray-100));
 }
 
 .report-download-btn {
@@ -2769,9 +2770,9 @@ tr:hover td {
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    border: 1px solid var(--gray-200);
+    border: 1px solid var(--border-color, var(--gray-200));
     border-radius: 8px;
-    background: white;
+    background: var(--card-bg, white);
     color: var(--gray-600);
     font-size: 0.875rem;
     cursor: pointer;
@@ -2787,7 +2788,11 @@ tr:hover td {
     background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
     padding: 2rem;
     text-align: center;
-    border-bottom: 1px solid var(--gray-100);
+    border-bottom: 1px solid var(--border-color, var(--gray-100));
+}
+
+[data-theme="dark"] .report-score-section {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(217, 119, 6, 0.08) 100%);
 }
 
 .report-score-large {
@@ -2798,6 +2803,10 @@ tr:hover td {
     margin-bottom: 0.5rem;
 }
 
+[data-theme="dark"] .report-score-large {
+    color: #fbbf24;
+}
+
 .report-score-label {
     font-size: 1.125rem;
     color: var(--gray-500);
@@ -2805,7 +2814,7 @@ tr:hover td {
 
 .report-section {
     padding: 1.5rem 2rem;
-    border-bottom: 1px solid var(--gray-100);
+    border-bottom: 1px solid var(--border-color, var(--gray-100));
 }
 
 .report-section:last-child {
